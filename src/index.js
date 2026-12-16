@@ -333,11 +333,39 @@ function hideToast(toast = null) {
 window.hideToast = hideToast;
 
 function copyText(copyStr) {
-    navigator.clipboard.writeText(copyStr).then(() => {
+    // navigator.clipboard 只在安全上下文（HTTPS/localhost）可用，
+    // 局域网 HTTP 访问时为 undefined，需回退到 execCommand 方式
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(copyStr).then(() => {
+            showToast('复制成功~', 'success');
+        }, () => {
+            fallbackCopy(copyStr);
+        });
+    } else {
+        fallbackCopy(copyStr);
+    }
+}
+
+function fallbackCopy(copyStr) {
+    const textarea = document.createElement('textarea');
+    textarea.value = copyStr;
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    let ok = false;
+    try {
+        ok = document.execCommand('copy');
+    } catch (e) {
+        ok = false;
+    }
+    document.body.removeChild(textarea);
+    if (ok) {
         showToast('复制成功~', 'success');
-    }, () => {
+    } else {
         showToast('复制失败, 请手动选择复制', 'error');
-    });
+    }
 }
 
 function generateSubUrl(data) {

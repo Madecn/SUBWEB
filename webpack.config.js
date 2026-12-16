@@ -13,7 +13,7 @@ module.exports = {
     entry: "./src/index.js",
     output: {
         path: path.resolve(__dirname, "dist"),
-        filename: "./js/[name].js"
+        filename: "./js/[name].[contenthash].js"
     },
     mode: process.env.NODE_ENV,
     // devtool: 'source-map',
@@ -62,7 +62,7 @@ module.exports = {
             template: "./public/index.html"
         }),
         new MiniCssExtractPlugin({
-            filename: "css/[name].css"
+            filename: "css/[name].[contenthash].css"
         }),
         new CSSMinimizerPlugin(),
         new NodePolyfillPlugin(),
@@ -82,12 +82,14 @@ module.exports = {
             cacheGroups: {
                 vendors: {
                     test: /node_modules/,
-                    filename: "js/chunk-vendor.[name].js",
+                    filename: "js/chunk-vendor.[name].[contenthash].js",
                 }
             }
         },
         minimize: true,
         minimizer: [new TerserPlugin({
+            // qrcode.min.js 靠全局变量 QRCode 暴露接口，toplevel 压缩会把它改名导致二维码库失效
+            exclude: /qrcode\.min\.js$/,
             terserOptions: {
                 toplevel: true
                 
